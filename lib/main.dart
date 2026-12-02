@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:vellox/Screens/auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:vellox/Screens/chat.dart';
+import 'package:vellox/Screens/splash.dart';
 import 'firebase_options.dart';
 
 void main() async {
@@ -26,6 +27,9 @@ class MyApp extends StatelessWidget {
       home: StreamBuilder(
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const SplashScreen();
+          }
           if (snapshot.hasData) {
             return const ChatScreen();
           }
