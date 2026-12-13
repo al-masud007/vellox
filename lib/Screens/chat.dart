@@ -18,7 +18,7 @@ class ChatScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: const Center(child: Text('Welcome to the Chat Screen!')),
+      body: const Center(child: Text('Logged in!')),
     );
   }
 }
