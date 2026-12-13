@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 class UserImagePicker extends StatefulWidget {
-  UserImagePicker({super.key, required this.imagePickFn});
-  void Function(File pickedImage) imagePickFn;
+  const UserImagePicker({super.key, required this.imagePickFn});
+
+  final void Function(File pickedImage) imagePickFn;
 
   @override
   State<UserImagePicker> createState() => _UserImagePickerState();
@@ -43,10 +44,10 @@ class _UserImagePickerState extends State<UserImagePicker> {
               : null,
         ),
         TextButton.icon(
-          onPressed: _pickedImageFile == null ? _pickImage : null,
+          onPressed: _pickImage,
           icon: const Icon(Icons.image),
           label: Text(
-            'Add Image',
+            _pickedImageFile == null ? 'Add Image' : 'Change Image',
             style: TextStyle(color: Theme.of(context).colorScheme.primary),
           ),
         ),

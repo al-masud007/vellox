@@ -23,43 +23,56 @@ class _AuthScreenState extends State<AuthScreen> {
 
   void _submit() async {
     final isValid = _form.currentState!.validate();
-    if (!isValid || (!_isLogin && _selectedImage == null)) {
+    if (!isValid) {
       return;
     }
+
+    if (!_isLogin && _selectedImage == null) {
+      ScaffoldMessenger.of(context).clearSnackBars();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please pick an image.')),
+      );
+      return;
+    }
+
     _form.currentState!.save();
 
+    String? errorMessage;
     try {
       setState(() {
         _isAuthenticating = true;
       });
 
       if (_isLogin) {
-        // ignore: unused_local_variable
-        final userCredential = await _firebase.signInWithEmailAndPassword(
+        await _firebase.signInWithEmailAndPassword(
           email: _userEmail,
           password: _userPassword,
         );
       } else {
-        // ignore: unused_local_variable
-        final userCredential = await _firebase.createUserWithEmailAndPassword(
+        await _firebase.createUserWithEmailAndPassword(
           email: _userEmail,
           password: _userPassword,
         );
       }
     } on FirebaseAuthException catch (e) {
-      if (e.code == 'email-already-in-use') {
-        // Handle the case where the email is already in use
+      errorMessage = e.code == 'email-already-in-use'
+          ? 'This email address is already in use.'
+          : e.message ?? 'Authentication failed.';
+    } catch (_) {
+      errorMessage = 'Something went wrong. Please try again.';
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isAuthenticating = false;
+        });
       }
+    }
 
-      // ignore: use_build_context_synchronously
+    if (errorMessage != null && mounted) {
       ScaffoldMessenger.of(context).clearSnackBars();
-      // ignore: use_build_context_synchronously
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message ?? 'Authentication failed.')),
+        SnackBar(content: Text(errorMessage)),
       );
-      setState(() {
-        _isAuthenticating = false;
-      });
     }
   }
 
@@ -138,6 +151,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               onPressed: () {
                                 setState(() {
                                   _isLogin = !_isLogin;
+                                  _selectedImage = null;
                                 });
                               },
                               child: Text(
