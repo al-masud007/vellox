@@ -1,7 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:http/http.dart' as http;
 import 'package:vellox/widgets/user_image_picker.dart';
 
 final _firebase = FirebaseAuth.instance;
@@ -21,6 +24,29 @@ class _AuthScreenState extends State<AuthScreen> {
   File? _selectedImage;
   var _isAuthenticating = false;
 
+  Future<String> _uploadImage(File image) async {
+    const cloudName = 'k7hdbmbi';
+    const uploadPreset = 'vellox_avatars';
+
+    final url = Uri.parse(
+      'https://api.cloudinary.com/v1_1/$cloudName/image/upload',
+    );
+
+    final request = http.MultipartRequest('POST', url)
+      ..fields['upload_preset'] = uploadPreset
+      ..files.add(await http.MultipartFile.fromPath('file', image.path));
+
+    final response = await request.send();
+    final body = await response.stream.bytesToString();
+
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      throw Exception('Image upload failed (${response.statusCode}): $body');
+    }
+
+    final data = jsonDecode(body) as Map<String, dynamic>;
+    return data['secure_url'] as String;
+  }
+
   void _submit() async {
     final isValid = _form.currentState!.validate();
     if (!isValid) {
@@ -29,13 +55,14 @@ class _AuthScreenState extends State<AuthScreen> {
 
     if (!_isLogin && _selectedImage == null) {
       ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please pick an image.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Please pick an image.')));
       return;
     }
 
     _form.currentState!.save();
+    final messenger = ScaffoldMessenger.of(context);
 
     String? errorMessage;
     try {
@@ -49,17 +76,23 @@ class _AuthScreenState extends State<AuthScreen> {
           password: _userPassword,
         );
       } else {
-        await _firebase.createUserWithEmailAndPassword(
+        final imageUrl = await _uploadImage(_selectedImage!);
+        final userCredential = await _firebase.createUserWithEmailAndPassword(
           email: _userEmail,
           password: _userPassword,
         );
+        await FirebaseFirestore.instance
+            .collection('users')
+            .doc(userCredential.user!.uid)
+            .set({'email': _userEmail, 'image_url': imageUrl});
       }
     } on FirebaseAuthException catch (e) {
       errorMessage = e.code == 'email-already-in-use'
           ? 'This email address is already in use.'
           : e.message ?? 'Authentication failed.';
-    } catch (_) {
-      errorMessage = 'Something went wrong. Please try again.';
+    } catch (e) {
+      debugPrint('Auth error: $e');
+      errorMessage = e.toString();
     } finally {
       if (mounted) {
         setState(() {
@@ -68,11 +101,9 @@ class _AuthScreenState extends State<AuthScreen> {
       }
     }
 
-    if (errorMessage != null && mounted) {
-      ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(errorMessage)),
-      );
+    if (errorMessage != null && messenger.mounted) {
+      messenger.clearSnackBars();
+      messenger.showSnackBar(SnackBar(content: Text(errorMessage)));
     }
   }
 
@@ -118,11 +149,13 @@ class _AuthScreenState extends State<AuthScreen> {
                             textCapitalization: TextCapitalization.none,
                             autocorrect: false,
                             validator: (value) =>
-                                value!.isEmpty || !value.contains('@')
+                                value == null ||
+                                    value.trim().isEmpty ||
+                                    !value.contains('@')
                                 ? 'Please enter a valid email address.'
                                 : null,
                             onSaved: (value) {
-                              _userEmail = value!;
+                              _userEmail = value!.trim();
                             },
                           ),
                           TextFormField(
