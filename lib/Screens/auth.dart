@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:vellox/widgets/user_image_picker.dart';
@@ -16,26 +18,27 @@ class _AuthScreenState extends State<AuthScreen> {
   var _isLogin = true;
   var _userEmail = '';
   var _userPassword = '';
+  File? _selectedImage;
 
   void _submit() async {
     final isValid = _form.currentState!.validate();
-    if (!isValid) {
+    if (!isValid || (!_isLogin && _selectedImage == null)) {
       return;
     }
     _form.currentState!.save();
     try {
       if (_isLogin) {
+        // ignore: unused_local_variable
         final userCredential = await _firebase.signInWithEmailAndPassword(
           email: _userEmail,
           password: _userPassword,
         );
-        print(userCredential);
       } else {
+        // ignore: unused_local_variable
         final userCredential = await _firebase.createUserWithEmailAndPassword(
           email: _userEmail,
           password: _userPassword,
         );
-        print(userCredential);
       }
     } on FirebaseAuthException catch (e) {
       if (e.code == 'email-already-in-use') {
@@ -79,7 +82,12 @@ class _AuthScreenState extends State<AuthScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          if (!_isLogin) UserImagePicker(),
+                          if (!_isLogin)
+                            UserImagePicker(
+                              imagePickFn: (pickedImage) {
+                                _selectedImage = pickedImage;
+                              },
+                            ),
                           TextFormField(
                             decoration: const InputDecoration(
                               labelText: 'Email Address',
