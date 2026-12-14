@@ -84,7 +84,11 @@ class _AuthScreenState extends State<AuthScreen> {
         await FirebaseFirestore.instance
             .collection('users')
             .doc(userCredential.user!.uid)
-            .set({'email': _userEmail, 'image_url': imageUrl});
+            .set({
+              'name': 'to be updated',
+              'email': _userEmail,
+              'image_url': imageUrl,
+            });
       }
     } on FirebaseAuthException catch (e) {
       errorMessage = e.code == 'email-already-in-use'
