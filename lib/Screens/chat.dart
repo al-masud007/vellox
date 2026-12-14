@@ -20,7 +20,12 @@ class ChatScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: const Column(children: [ChatMessages(), NewMessages()]),
+      body: const Column(
+        children: [
+          Expanded(child: ChatMessages()),
+          NewMessages(),
+        ],
+      ),
     );
   }
 }

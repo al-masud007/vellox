@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class NewMessages extends StatefulWidget {
@@ -8,20 +10,33 @@ class NewMessages extends StatefulWidget {
 }
 
 class _NewMessagesState extends State<NewMessages> {
-  final _enteredMessage = TextEditingController();
+  final _messageController = TextEditingController();
 
-  void _submitMessage() {
-    final message = _enteredMessage.text;
-    if (message.trim().isEmpty) {
+  void _submitMessage() async {
+    final enteredMessage = _messageController.text;
+    if (enteredMessage.trim().isEmpty) {
       return;
     }
+    final user = FirebaseAuth.instance.currentUser;
+    final userData = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user!.uid)
+        .get();
 
-    _enteredMessage.clear();
+    FirebaseFirestore.instance.collection('messages').add({
+      'text': enteredMessage,
+      'createdAt': Timestamp.now(),
+      'userId': user.uid,
+      'username': userData.data()!['username'],
+      'image_url': userData.data()!['image_url'],
+    });
+
+    _messageController.clear();
   }
 
   @override
   void dispose() {
-    _enteredMessage.dispose();
+    _messageController.dispose();
     super.dispose();
   }
 
@@ -37,7 +52,7 @@ class _NewMessagesState extends State<NewMessages> {
               textCapitalization: TextCapitalization.sentences,
               enableSuggestions: true,
               autocorrect: true,
-              controller: _enteredMessage,
+              controller: _messageController,
             ),
           ),
           IconButton(onPressed: _submitMessage, icon: const Icon(Icons.send)),
