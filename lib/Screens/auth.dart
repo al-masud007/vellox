@@ -21,6 +21,7 @@ class _AuthScreenState extends State<AuthScreen> {
   var _isLogin = true;
   var _userEmail = '';
   var _userPassword = '';
+  var _userName = '';
   File? _selectedImage;
   var _isAuthenticating = false;
 
@@ -85,7 +86,7 @@ class _AuthScreenState extends State<AuthScreen> {
             .collection('users')
             .doc(userCredential.user!.uid)
             .set({
-              'name': 'to be updated',
+              'username': _userName,
               'email': _userEmail,
               'image_url': imageUrl,
             });
@@ -162,6 +163,25 @@ class _AuthScreenState extends State<AuthScreen> {
                               _userEmail = value!.trim();
                             },
                           ),
+                          if (!_isLogin)
+                            TextFormField(
+                              decoration: const InputDecoration(
+                                labelText: 'UserName',
+                              ),
+                              enableSuggestions: false,
+                              validator: (value) {
+                                if (value == null ||
+                                    value.trim().isEmpty ||
+                                    value.trim().length < 4) {
+                                  return 'Please enter a username with at least 4 characters.';
+                                }
+
+                                return null;
+                              },
+                              onSaved: (value) {
+                                _userName = value!;
+                              },
+                            ),
                           TextFormField(
                             decoration: const InputDecoration(
                               labelText: 'Password',
