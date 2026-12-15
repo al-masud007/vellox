@@ -12,7 +12,7 @@ class _ChatMessagesState extends State<ChatMessages> {
   Widget build(BuildContext context) {
     return Center(
       child: Text(
-        'No messages yet!',
+        'No messages yet!\n when its sent, they will appear here.',
         style: Theme.of(context).textTheme.bodySmall,
       ),
     );
