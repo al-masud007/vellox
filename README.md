@@ -13,7 +13,10 @@ A Flutter chat application using Firebase Authentication, Cloud Firestore, and C
   - Captures and previews a user avatar using `image_picker` (camera input, `CircleAvatar` preview, option to change image).
   - Uploads the image to Cloudinary via `http.MultipartRequest` using an unsigned upload preset.
   - Saves `username`, `email`, and `image_url` to Cloud Firestore under `users/{uid}`.
-- **Chat Screen & Logout (`lib/Screens/chat.dart`):** Basic authenticated screen with a logout button calling `FirebaseAuth.instance.signOut()`.
+- **Chat Screen & Logout (`lib/Screens/chat.dart`):** Displays the message list and input bar, with a logout button in the app bar calling `FirebaseAuth.instance.signOut()`.
+- **Sending & Streaming Messages (`lib/widgets/new_messages.dart`, `lib/widgets/chat_messages.dart`):**
+  - Sends messages (`text`, `createdAt`, `userId`, `username`, `image_url`) to the `messages` collection in Cloud Firestore using the signed-in user's profile from `users/{uid}`.
+  - Streams messages from Firestore with `StreamBuilder` (handling loading, empty, and error states) and displays them in a `ListView.builder` with sender usernames.
 
 ## Tech Stack
 
@@ -39,6 +42,8 @@ vellox/
 │   │   ├── chat.dart
 │   │   └── splash.dart
 │   ├── widgets/
+│   │   ├── chat_messages.dart
+│   │   ├── new_messages.dart
 │   │   └── user_image_picker.dart
 │   ├── firebase_options.dart
 │   └── main.dart
@@ -66,6 +71,5 @@ vellox/
 
 ## Upcoming
 
-- Real-time chat messages UI and sending messages with Firestore
-- Displaying user avatars and usernames inside chat
+- Styled message bubbles with user avatars (`image_url`) and sender alignment
 - Updating widget tests in `test/widget_test.dart`
