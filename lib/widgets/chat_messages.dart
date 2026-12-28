@@ -14,7 +14,7 @@ class _ChatMessagesState extends State<ChatMessages> {
     return StreamBuilder(
       stream: FirebaseFirestore.instance
           .collection('messages')
-          .orderBy('createdAt', descending: false)
+          .orderBy('createdAt', descending: true)
           .snapshots(),
       builder: (context, messagessnapshot) {
         if (messagessnapshot.connectionState == ConnectionState.waiting) {
