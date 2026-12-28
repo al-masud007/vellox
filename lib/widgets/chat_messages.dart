@@ -58,13 +58,10 @@ class _ChatMessagesState extends State<ChatMessages> {
                 : null;
             final nextUserIsSame = nextMessageUserId == currentMessageUserId;
             final isMe = authentiCatedUser?.uid == currentMessageUserId;
-            final messageText = chatMessage['text'] ?? '';
+            final messageText = chatMessage['text'];
 
             if (nextUserIsSame) {
-              return MessageBubble.next(
-                message: messageText,
-                isMe: isMe,
-              );
+              return MessageBubble.next(message: messageText, isMe: isMe);
             } else {
               return MessageBubble.first(
                 userImage: chatMessage['image_url'],

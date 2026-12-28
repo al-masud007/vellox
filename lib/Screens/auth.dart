@@ -76,6 +76,12 @@ class _AuthScreenState extends State<AuthScreen> {
           email: _userEmail,
           password: _userPassword,
         );
+        print('User logged in: ${_firebase.currentUser?.email}');
+
+        print('User ID: ${_firebase.currentUser?.uid}');
+        print(
+          'user: $_userPassword',
+        ); // Debugging statement to check the logged-in user
       } else {
         final imageUrl = await _uploadImage(_selectedImage!);
         final userCredential = await _firebase.createUserWithEmailAndPassword(

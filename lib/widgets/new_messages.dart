@@ -14,6 +14,9 @@ class _NewMessagesState extends State<NewMessages> {
 
   void _submitMessage() async {
     final enteredMessage = _messageController.text;
+    print(
+      'Entered message: $enteredMessage',
+    ); // Debugging statement to check the entered message
     if (enteredMessage.trim().isEmpty) {
       return;
     }
