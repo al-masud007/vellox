@@ -12,12 +12,21 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-  void setupNotificationsSettings() async {
+  Future<void> setupNotificationsSettings() async {
     final fcm = FirebaseMessaging.instance;
 
-    await fcm.requestPermission();
+    final settings = await fcm.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
 
-    fcm.subscribeToTopic('chat');
+    if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+      await fcm.subscribeToTopic('chat');
+      debugPrint('FCM: Subscribed to topic "chat"');
+    } else {
+      debugPrint('FCM: Permission status = ${settings.authorizationStatus}');
+    }
   }
 
   @override

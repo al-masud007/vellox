@@ -1,15 +1,3 @@
-// import 'package:firebase_auth/firebase_auth.dart';
-// import 'package:flutter/material.dart';
-// import 'package:vellox/Screens/auth.dart';
-// import 'package:firebase_core/firebase_core.dart';
-// import 'package:vellox/Screens/chat.dart';
-// import 'package:vellox/Screens/splash.dart';
-// import 'firebase_options.dart';
-
-// void main() async {
-//   WidgetsFlutterBinding.ensureInitialized();
-//   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:vellox/Screens/auth.dart';
@@ -42,11 +30,15 @@ void main() async {
 
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-  // Setup local notifications for foreground display
   const initSettings = InitializationSettings(
     android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+    iOS: DarwinInitializationSettings(
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
+    ),
   );
-  await _localNotifications.initialize(initSettings);
+  await _localNotifications.initialize(settings: initSettings);
 
   await _localNotifications
       .resolvePlatformSpecificImplementation<
@@ -57,15 +49,20 @@ void main() async {
   // Show popup when a message arrives while the app is open (ignore own messages)
   FirebaseMessaging.onMessage.listen((RemoteMessage message) {
     final currentUserId = FirebaseAuth.instance.currentUser?.uid;
-    if (message.data['senderId'] == currentUserId) return;
+    if (currentUserId != null && message.data['senderId'] == currentUserId) {
+      return;
+    }
 
     final notification = message.notification;
-    if (notification != null) {
+    final title = notification?.title ?? message.data['title']?.toString();
+    final body = notification?.body ?? message.data['body']?.toString();
+
+    if (title != null || body != null) {
       _localNotifications.show(
-        notification.hashCode,
-        notification.title,
-        notification.body,
-        NotificationDetails(
+        id: notification?.hashCode ?? message.hashCode,
+        title: title,
+        body: body,
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             _chatChannel.id,
             _chatChannel.name,
@@ -74,6 +71,7 @@ void main() async {
             priority: Priority.high,
             icon: '@mipmap/ic_launcher',
           ),
+          iOS: const DarwinNotificationDetails(),
         ),
       );
     }
