@@ -4,6 +4,14 @@ Vellox is a Flutter chat app with one shared room. Sign up with an email address
 
 Cloud Firestore keeps the conversation in sync. When someone sends several messages in a row, their name and photo appear only once for the group.
 
+## Screenshots
+
+| Log in | Create an account | Empty room | Group chat |
+| :---: | :---: | :---: | :---: |
+| ![Email and password login](docs/screenshots/login.png) | ![Sign-up form with a profile photo option](docs/screenshots/signup.png) | ![Invitation to start the conversation](docs/screenshots/empty.png) | ![Consecutive messages grouped by sender](docs/screenshots/chat.png) |
+
+Captured on a Pixel 6 Pro emulator running Android 15. The conversation uses local sample messages.
+
 ## Run locally
 
 You'll need Flutter with Dart `^3.10.7`, the FlutterFire CLI, and an Android or iOS device with a working camera.
