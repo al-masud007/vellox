@@ -1,3 +1,4 @@
+import 'package:vellox/widgets/vellox_style.dart';
 import 'package:flutter/material.dart';
 
 class MessageBubble extends StatelessWidget {
@@ -25,92 +26,81 @@ class MessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Stack(
-      children: [
-        if (isFirstInSequence)
-          Positioned(
-            top: 15,
-            right: isMe ? 0 : null,
-            left: isMe ? null : 0,
-            child: CircleAvatar(
+    return Padding(
+      padding: EdgeInsets.only(top: isFirstInSequence ? 18 : 4),
+      child: Row(
+        textDirection: isMe ? TextDirection.rtl : TextDirection.ltr,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (isFirstInSequence)
+            CircleAvatar(
+              radius: 18,
+              backgroundColor: panel,
               backgroundImage: userImage != null && userImage!.isNotEmpty
                   ? NetworkImage(userImage!)
                   : null,
-              backgroundColor: theme.colorScheme.primary.withAlpha(180),
-              radius: 23,
               child: userImage == null || userImage!.isEmpty
-                  ? const Icon(Icons.person, color: Colors.white)
+                  ? const Icon(Icons.person, color: lilac)
                   : null,
-            ),
-          ),
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 46),
-          child: Row(
-            mainAxisAlignment: isMe
-                ? MainAxisAlignment.end
-                : MainAxisAlignment.start,
-            children: [
-              Column(
-                crossAxisAlignment: isMe
-                    ? CrossAxisAlignment.end
-                    : CrossAxisAlignment.start,
-                children: [
-                  if (isFirstInSequence) const SizedBox(height: 18),
-                  if (username != null)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 13, right: 13),
-                      child: Text(
-                        username!,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                        ),
-                      ),
-                    ),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: isMe
-                          ? Colors.grey[300]
-                          : theme.colorScheme.secondary.withAlpha(200),
-                      borderRadius: BorderRadius.only(
-                        topLeft: !isMe && isFirstInSequence
-                            ? Radius.zero
-                            : const Radius.circular(12),
-                        topRight: isMe && isFirstInSequence
-                            ? Radius.zero
-                            : const Radius.circular(12),
-                        bottomLeft: const Radius.circular(12),
-                        bottomRight: const Radius.circular(12),
-                      ),
-                    ),
-                    constraints: const BoxConstraints(maxWidth: 220),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 10,
-                      horizontal: 14,
-                    ),
-                    margin: const EdgeInsets.symmetric(
-                      vertical: 4,
-                      horizontal: 12,
-                    ),
+            )
+          else
+            const SizedBox(width: 36),
+          const SizedBox(width: 9),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: isMe
+                  ? CrossAxisAlignment.end
+                  : CrossAxisAlignment.start,
+              children: [
+                if (username != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 5),
                     child: Text(
-                      message,
+                      username!,
                       style: TextStyle(
-                        height: 1.3,
-                        color: isMe
-                            ? Colors.black87
-                            : theme.colorScheme.onSecondary,
+                        color: isMe ? mint : lilac,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
                       ),
-                      softWrap: true,
                     ),
                   ),
-                ],
-              ),
-            ],
+                Container(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 11,
+                    horizontal: 16,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isMe ? null : const Color(0xff303551),
+                    gradient: isMe
+                        ? const LinearGradient(
+                            colors: [mint, Color(0xff66dce4)],
+                          )
+                        : null,
+                    borderRadius: BorderRadius.circular(20).copyWith(
+                      topLeft: !isMe && isFirstInSequence
+                          ? const Radius.circular(4)
+                          : null,
+                      topRight: isMe && isFirstInSequence
+                          ? const Radius.circular(4)
+                          : null,
+                    ),
+                  ),
+                  child: Text(
+                    message,
+                    style: TextStyle(
+                      color: isMe ? night : Colors.white,
+                      fontSize: 16,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+          const SizedBox(width: 28),
+        ],
+      ),
     );
   }
 }

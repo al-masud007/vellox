@@ -1,3 +1,4 @@
+import 'package:vellox/widgets/vellox_style.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -22,13 +23,30 @@ class _ChatMessagesState extends State<ChatMessages> {
           .snapshots(),
       builder: (context, messagessnapshot) {
         if (messagessnapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator(color: mint));
         }
         if (!messagessnapshot.hasData || messagessnapshot.data!.docs.isEmpty) {
-          return Center(
-            child: Text(
-              'No messages yet!\n when its sent, they will appear here.',
-              style: Theme.of(context).textTheme.bodySmall,
+          return const Center(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  VelloxMark(),
+                  SizedBox(height: 16),
+                  Text(
+                    'Start the conversation',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 21,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 6),
+                  Text(
+                    'Say hello to the group.',
+                    style: TextStyle(color: muted),
+                  ),
+                ],
+              ),
             ),
           );
         }
@@ -37,14 +55,14 @@ class _ChatMessagesState extends State<ChatMessages> {
           return Center(
             child: Text(
               'Error: ${messagessnapshot.error}',
-              style: Theme.of(context).textTheme.bodySmall,
+              style: const TextStyle(color: muted),
             ),
           );
         }
 
         final chatDocs = messagessnapshot.data!.docs;
         return ListView.builder(
-          padding: EdgeInsets.only(top: 40, left: 13, right: 13),
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 6),
           reverse: true,
           itemCount: chatDocs.length,
           itemBuilder: (context, index) {

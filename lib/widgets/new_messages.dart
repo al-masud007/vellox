@@ -1,3 +1,4 @@
+import 'package:vellox/widgets/vellox_style.dart';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -58,20 +59,41 @@ class _NewMessagesState extends State<NewMessages> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 15.0, right: 1.0, bottom: 14.0),
+    return Container(
+      margin: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(20, 6, 6, 6),
+      decoration: BoxDecoration(
+        color: panel,
+        borderRadius: BorderRadius.circular(32),
+        border: Border.all(color: Colors.white12),
+      ),
       child: Row(
         children: [
           Expanded(
             child: TextField(
-              decoration: const InputDecoration(labelText: 'Send a message...'),
+              controller: _messageController,
+              style: const TextStyle(color: Colors.white),
+              cursorColor: mint,
+              decoration: const InputDecoration(
+                hintText: 'Write a message…',
+                hintStyle: TextStyle(color: muted),
+                border: InputBorder.none,
+              ),
               textCapitalization: TextCapitalization.sentences,
               enableSuggestions: true,
               autocorrect: true,
-              controller: _messageController,
             ),
           ),
-          IconButton(onPressed: _submitMessage, icon: const Icon(Icons.send)),
+          IconButton.filled(
+            tooltip: 'Send message',
+            style: IconButton.styleFrom(
+              backgroundColor: mint,
+              foregroundColor: night,
+              minimumSize: const Size.square(48),
+            ),
+            onPressed: _submitMessage,
+            icon: const Icon(Icons.send_rounded),
+          ),
         ],
       ),
     );

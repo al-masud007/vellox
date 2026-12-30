@@ -1,3 +1,4 @@
+import 'package:vellox/widgets/vellox_style.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -38,22 +39,45 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: night,
       appBar: AppBar(
-        title: const Text('Chat'),
+        backgroundColor: night,
+        foregroundColor: Colors.white,
+        toolbarHeight: 76,
+        leadingWidth: 68,
+        leading: const Center(child: VelloxMark(size: 42)),
+        titleSpacing: 0,
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Vellox',
+              style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -.6),
+            ),
+            Text('Group chat', style: TextStyle(color: muted, fontSize: 13)),
+          ],
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout),
+            tooltip: 'Log out',
+            icon: const Icon(Icons.logout_rounded, color: lilac),
             onPressed: () {
               FirebaseAuth.instance.signOut();
             },
           ),
         ],
       ),
-      body: const Column(
-        children: [
-          Expanded(child: ChatMessages()),
-          NewMessages(),
-        ],
+      body: const DecoratedBox(
+        decoration: horizon,
+        child: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              Expanded(child: ChatMessages()),
+              NewMessages(),
+            ],
+          ),
+        ),
       ),
     );
   }

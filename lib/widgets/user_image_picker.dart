@@ -1,3 +1,4 @@
+import 'package:vellox/widgets/vellox_style.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -38,17 +39,20 @@ class _UserImagePickerState extends State<UserImagePicker> {
       children: [
         CircleAvatar(
           radius: 40,
-          backgroundColor: Colors.grey,
+          backgroundColor: night,
           backgroundImage: _pickedImageFile != null
               ? FileImage(_pickedImageFile!)
+              : null,
+          child: _pickedImageFile == null
+              ? const Icon(Icons.person_outline_rounded, size: 38, color: lilac)
               : null,
         ),
         TextButton.icon(
           onPressed: _pickImage,
-          icon: const Icon(Icons.image),
+          icon: const Icon(Icons.add_a_photo_outlined, color: mint),
           label: Text(
-            _pickedImageFile == null ? 'Add Image' : 'Change Image',
-            style: TextStyle(color: Theme.of(context).colorScheme.primary),
+            _pickedImageFile == null ? 'Take profile photo' : 'Change photo',
+            style: const TextStyle(color: mint),
           ),
         ),
       ],

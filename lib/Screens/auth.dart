@@ -1,3 +1,4 @@
+import 'package:vellox/widgets/vellox_style.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -116,31 +117,69 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                margin: const EdgeInsets.only(
-                  top: 30,
-                  bottom: 20,
-                  left: 20,
-                  right: 20,
-                ),
-                width: 200,
-                child: Image.asset('assets/images/chat.png'),
-              ),
-              Card(
-                margin: const EdgeInsets.all(20),
-                child: SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
+      backgroundColor: night,
+      body: Container(
+        decoration: horizon,
+        alignment: Alignment.center,
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 430),
+              child: Column(
+                children: [
+                  const VelloxMark(),
+                  const Text(
+                    'Vellox',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 26),
+                  Container(
+                    padding: const EdgeInsets.all(22),
+                    decoration: BoxDecoration(
+                      color: panel,
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(color: Colors.white12),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Colors.black26,
+                          blurRadius: 32,
+                          offset: Offset(0, 16),
+                        ),
+                      ],
+                    ),
                     child: Form(
                       key: _form,
                       child: Column(
-                        mainAxisSize: MainAxisSize.min,
                         children: [
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 240),
+                            child: Text(
+                              _isLogin ? 'Welcome back' : 'Create your account',
+                              key: ValueKey(_isLogin),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 24,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -.7,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            _isLogin
+                                ? 'Log in to catch up with everyone.'
+                                : 'Choose how you’ll appear in the chat.',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: muted),
+                          ),
+                          const SizedBox(height: 20),
                           if (!_isLogin)
                             UserImagePicker(
                               imagePickFn: (pickedImage) {
@@ -148,8 +187,11 @@ class _AuthScreenState extends State<AuthScreen> {
                               },
                             ),
                           TextFormField(
-                            decoration: const InputDecoration(
-                              labelText: 'Email Address',
+                            style: const TextStyle(color: Colors.white),
+                            cursorColor: mint,
+                            decoration: accountField(
+                              'Email Address',
+                              Icons.mail_outline,
                             ),
                             keyboardType: TextInputType.emailAddress,
                             textCapitalization: TextCapitalization.none,
@@ -164,10 +206,14 @@ class _AuthScreenState extends State<AuthScreen> {
                               _userEmail = value!.trim();
                             },
                           ),
+                          if (!_isLogin) const SizedBox(height: 16),
                           if (!_isLogin)
                             TextFormField(
-                              decoration: const InputDecoration(
-                                labelText: 'UserName',
+                              style: const TextStyle(color: Colors.white),
+                              cursorColor: mint,
+                              decoration: accountField(
+                                'Username',
+                                Icons.alternate_email,
                               ),
                               enableSuggestions: false,
                               validator: (value) {
@@ -183,9 +229,13 @@ class _AuthScreenState extends State<AuthScreen> {
                                 _userName = value!;
                               },
                             ),
+                          const SizedBox(height: 16),
                           TextFormField(
-                            decoration: const InputDecoration(
-                              labelText: 'Password',
+                            style: const TextStyle(color: Colors.white),
+                            cursorColor: mint,
+                            decoration: accountField(
+                              'Password',
+                              Icons.lock_outline,
                             ),
                             obscureText: true,
                             validator: (value) =>
@@ -196,16 +246,30 @@ class _AuthScreenState extends State<AuthScreen> {
                               _userPassword = value!;
                             },
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 24),
                           if (_isAuthenticating)
-                            const CircularProgressIndicator(),
+                            const CircularProgressIndicator(color: mint),
                           if (!_isAuthenticating)
-                            ElevatedButton(
+                            FilledButton.icon(
+                              style: FilledButton.styleFrom(
+                                backgroundColor: mint,
+                                foregroundColor: night,
+                                minimumSize: const Size(double.infinity, 54),
+                                textStyle: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              iconAlignment: IconAlignment.end,
+                              icon: const Icon(Icons.arrow_forward_rounded),
                               onPressed: _submit,
-                              child: Text(_isLogin ? 'Login' : 'SignUp '),
+                              label: Text(_isLogin ? 'Log in' : 'Sign up'),
                             ),
                           if (!_isAuthenticating)
                             TextButton(
+                              style: TextButton.styleFrom(
+                                foregroundColor: lilac,
+                              ),
                               onPressed: () {
                                 setState(() {
                                   _isLogin = !_isLogin;
@@ -222,9 +286,9 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
