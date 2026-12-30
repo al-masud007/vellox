@@ -31,7 +31,7 @@ void main() async {
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
   const initSettings = InitializationSettings(
-    android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+    android: AndroidInitializationSettings('ic_notification'),
     iOS: DarwinInitializationSettings(
       requestAlertPermission: false,
       requestBadgePermission: false,
@@ -69,7 +69,7 @@ void main() async {
             channelDescription: _chatChannel.description,
             importance: Importance.high,
             priority: Priority.high,
-            icon: '@mipmap/ic_launcher',
+            icon: 'ic_notification',
           ),
           iOS: const DarwinNotificationDetails(),
         ),

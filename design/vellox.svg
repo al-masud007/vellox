@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100">
+  <linearGradient id="tone" x1="10%" y1="0%" x2="80%" y2="80%">
+    <stop stop-color="#c0b4ff"/>
+    <stop offset=".5" stop-color="#8ddff4"/>
+    <stop offset="1" stop-color="#83f5d1"/>
+  </linearGradient>
+  <path fill="url(#tone)" fill-rule="evenodd" d="
+    M36 5 H64 C85 5 98 18 98 39 V49 C98 70 85 83 64 83
+    H47 L24 96 Q18 99 19 92 L21 79 Q2 70 2 49 V39 C2 18 15 5 36 5 Z
+    M24 25 H38 L50 51 L62 25 H78 L59 63
+    C55 71 45 71 41 63 L22 25 Z"/>
+</svg>

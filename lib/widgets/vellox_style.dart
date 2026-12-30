@@ -20,45 +20,12 @@ class VelloxMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: size,
-      child: Stack(
-        children: [
-          Align(
-            alignment: Alignment.topLeft,
-            child: Transform.rotate(
-              angle: -.18,
-              child: Icon(
-                Icons.chat_bubble_rounded,
-                color: lilac,
-                size: size * .78,
-              ),
-            ),
-          ),
-          Align(
-            alignment: Alignment.bottomRight,
-            child: Transform.rotate(
-              angle: .12,
-              child: Container(
-                width: size * .75,
-                height: size * .62,
-                decoration: BoxDecoration(
-                  color: mint,
-                  border: Border.all(color: night, width: size * .045),
-                  borderRadius: BorderRadius.circular(
-                    size * .24,
-                  ).copyWith(bottomRight: Radius.circular(size * .05)),
-                ),
-                child: Icon(
-                  Icons.more_horiz_rounded,
-                  color: night,
-                  size: size * .45,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+    return Image.asset(
+      'assets/images/vellox.png',
+      width: size,
+      height: size,
+      filterQuality: FilterQuality.medium,
+      excludeFromSemantics: true,
     );
   }
 }
